@@ -1,0 +1,88 @@
+# eugene-erg/uploads
+
+Takes files by pieces, and goes on after a break. A file stays only if your transaction does: keep it together with the row that speaks of it, and there will be no photo without a row, and no row without its photo.
+
+```bash
+composer require eugene-erg/uploads
+```
+
+PHP 8.3+, any PSR-7, PSR-15 and PSR-17. The protocol is [tus 1.0](https://tus.io/protocols/resumable-upload), so there is a ready client for every platform.
+
+## How a file goes
+
+1. The client sends the file by pieces to an address of yours. After a break it asks how much has come, and goes on from there.
+2. When all of it is here, the client sends you the name of the file, in a form or in a command.
+3. You look what the file is, and keep it in your transaction.
+4. What nobody has kept in a week is removed.
+
+```php
+use EugeneErg\Uploads\{Disk, Limits, TusHandler, Uploads};
+
+$uploads = new Uploads($records, new Disk('/srv/shop/files'), $clock, new Limits(size: 10 * 1024 * 1024));
+
+$handler = new TusHandler($uploads, $owners, $responses);   // give it "/files" and all that is under it
+```
+
+```php
+$file = $uploads->ready($user->id, $form->photo) ?? throw new NoSuchFile();
+
+if (!in_array($uploads->type($file->id), ['image/jpeg', 'image/png', 'image/webp'], true)) {
+    throw new NotAPhoto();
+}
+
+$database->transaction(function () use ($uploads, $file, $ad): void {
+    $uploads->keep($file);
+    $this->photos->add($ad, $file->id);        // the id is what you remember
+});
+```
+
+| | |
+|---|---|
+| `ready($owner, $name)` | the file that has come whole and is not kept yet, or `null` |
+| `keep($file)` | it stays; in the transaction with your data. `Refused`, when it is not here any more |
+| `drop($id)` | nobody needs a kept file; in the transaction that removes the row |
+| `type($id)` | what it is by its content |
+| `open($id)` | a stream of it |
+| `forget()` | removes what was not kept in time and what was dropped. Call it every day |
+
+The name is what the client has given as `name` in `Upload-Metadata`, so that it can speak of the file before it has come. Without one it is the last part of the address of the file.
+
+## What it asks for
+
+| Contract | Promises | Here |
+|---|---|---|
+| `Contracts\Records` | what files there are. Keep them in the database of your data: `keep()` is a part of your transaction only there | `Testing\MemoryRecords`, for tests |
+| `Contracts\Bytes` | the files themselves | `Disk` |
+| `Contracts\Owners` | who brings a file: `null` is a guest, and he brings nothing | |
+
+`Testing\RecordsPromises` and `Testing\BytesPromises` hold the tests of these promises for PHPUnit: use the trait in a test of your own. What two processes do at one moment they do not check.
+
+## Strangers send it
+
+- **Believe nothing of what is said of the file.** Its type is told by `type()`, its name in your storage is made by the server.
+- **The folder of `Disk` must not be one that the web server gives out.** A page of HTML sent by a stranger, and opened at your domain, does all that its reader may. Give the files yourself: with the `Content-Type` that you have allowed, and `X-Content-Type-Options: nosniff`.
+- **`Limits`** tell how large a file is, how much one owner may have waiting, and for how many days. The count is not locked, so several requests at one moment may go a little over it.
+
+## Pieces
+
+Let the client send pieces under 1 MB:
+
+```js
+new tus.Upload(file, { endpoint: '/files', chunkSize: 900_000, metadata: { name } })
+```
+
+By default nginx does not take a request over 1 MB, and gives PHP only a whole one: of a large piece that broke in the middle nothing would be left. Larger ones need `client_max_body_size`, and `post_max_size` of PHP.
+
+A front on another domain needs these headers let in: `Tus-Resumable`, `Upload-Length`, `Upload-Metadata`, `Upload-Offset`, `X-HTTP-Method-Override`; and shown: `Location`, `Tus-Resumable`, `Upload-Offset`, `Upload-Length`, `Upload-Expires`.
+
+Of the protocol there is not: a length that is told later, checksums and joining of files brought by parts at once.
+
+## Development
+
+```bash
+composer check   # code style, PHPStan at the highest level, tests, mutation tests
+```
+
+## License
+
+MIT
