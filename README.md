@@ -60,8 +60,23 @@ The name is what the client has given as `name` in `Upload-Metadata`, so that it
 ## Strangers send it
 
 - **Believe nothing of what is said of the file.** Its type is told by `type()`, its name in your storage is made by the server.
-- **The folder of `Disk` must not be one that the web server gives out.** A page of HTML sent by a stranger, and opened at your domain, does all that its reader may. Give the files yourself: with the `Content-Type` that you have allowed, and `X-Content-Type-Options: nosniff`.
+- **The folder of `Disk` must not be one that the web server gives out.** A page of HTML sent by a stranger, and opened at your domain, does all that its reader may. Give the files by `FileResponses`, see below.
 - **`Limits`** tell how large a file is, how much one owner may have waiting, and for how many days. The count is not locked, so several requests at one moment may go a little over it.
+
+## Giving a file
+
+```php
+public function handle(ServerRequestInterface $request): ResponseInterface
+{
+    $photo = $this->photos->visible($user, $request) ?? throw new NoSuchPhoto();   // whether he may see it, you decide
+
+    return $this->files->give($request, $photo->file);                             // FileResponses
+}
+```
+
+Images are shown, and anything else is saved: a browser does not open it at your domain. Name other types, if you want them shown: `give($request, $id, [...FileResponses::IMAGES, 'application/pdf'])`. A file never changes, so a browser asks for it once.
+
+Parts of a file by `Range` are not given yet, and Safari wants them for video.
 
 ## Pieces
 
