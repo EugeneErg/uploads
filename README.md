@@ -39,7 +39,7 @@ $database->transaction(function () use ($uploads, $file, $ad): void {
 | | |
 |---|---|
 | `ready($owner, $name)` | the file that has come whole and is not kept yet, or `null` |
-| `keep($file)` | it stays; in the transaction with your data. `Refused`, when it is not here any more |
+| `keep($file)`, `keep($id)` | it stays; in the transaction with your data. `Refused`, when it is not here any more |
 | `drop($id)` | nobody needs a kept file; in the transaction that removes the row |
 | `type($id)` | what it is by its content |
 | `open($id)` | a stream of it |

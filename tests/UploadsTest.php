@@ -180,7 +180,7 @@ final class UploadsTest extends TestCase
         self::refused(Reason::TooLarge, fn() => $this->uploads->create('anna', 11));
         self::refused(Reason::TooLarge, fn() => $this->uploads->create('anna', -1));
         $kept = $this->whole('kept');
-        $this->uploads->keep($kept);
+        $this->uploads->keep($kept->id);
         $this->uploads->create('anna', 10, 'one');
         $this->uploads->create('anna', 10);
         self::refused(Reason::TooMany, fn() => $this->uploads->create('anna', 6));
