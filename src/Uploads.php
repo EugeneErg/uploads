@@ -47,11 +47,13 @@ final readonly class Uploads
     /**
      * The file stays. Call it in the transaction that writes its id into your data: they are there both, or none of them.
      *
+     * @param string|Upload $upload or its id, when it is known already whose the file is
+     *
      * @throws Refused when it is not here any more, or is kept already
      */
-    public function keep(Upload $upload): void
+    public function keep(string|Upload $upload): void
     {
-        $this->records->change($upload->id, fn(Upload $now): Upload => $now->isWhole() && $this->waits($now) ? $now->kept() : throw self::missing()) ?? throw self::missing();
+        $this->records->change($upload instanceof Upload ? $upload->id : $upload, fn(Upload $now): Upload => $now->isWhole() && $this->waits($now) ? $now->kept() : throw self::missing()) ?? throw self::missing();
     }
 
     /** Nobody needs a kept file any more. Call it in the transaction that removes its id from your data; the file goes later, by {@see forget()}. */
