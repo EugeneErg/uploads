@@ -54,6 +54,7 @@ The name is what the client has given as `name` in `Upload-Metadata`, so that it
 | `Contracts\Records` | what files there are. Keep them in the database of your data: `keep()` is a part of your transaction only there | `Testing\MemoryRecords`, for tests |
 | `Contracts\Bytes` | the files themselves | `Disk` |
 | `Contracts\Owners` | who brings a file: `null` is a guest, and he brings nothing | |
+| `Contracts\Shrinker` | makes images smaller. Only for `SmallerCopies` | `InterventionShrinker` |
 
 `Testing\RecordsPromises` and `Testing\BytesPromises` hold the tests of these promises for PHPUnit: use the trait in a test of your own. What two processes do at one moment they do not check.
 
@@ -77,6 +78,23 @@ public function handle(ServerRequestInterface $request): ResponseInterface
 Images are shown, and anything else is saved: a browser does not open it at your domain. Name other types, if you want them shown: `give($request, $id, [...FileResponses::IMAGES, 'application/pdf'])`. A file never changes, so a browser asks for it once.
 
 Parts of a file by `Range` are not given yet, and Safari wants them for video.
+
+## Smaller copies
+
+A phone takes photos of several megabytes, and a list of them is too heavy. `SmallerCopies` makes a copy when it is asked for first, and it is a file like others:
+
+```php
+$small = $this->copies->of($photo->file, 400) ?? throw new NoSuchPhoto();   // fits into 400×400
+
+return $this->files->give($request, $small);
+```
+
+- **A copy lives as long as a file that nobody has kept**, `Limits::$days`. `forget()` removes it, and the next one who asks has it made again. There is nothing to remove when you `drop()` the photo.
+- **A copy does not tell where the photo was taken**, and the file itself does: phones write the place into it. To strangers give copies only, a large one too: `of($id, 1600)`.
+- **Choose a few sizes yourself**, and let nobody ask for any he likes: each is a work and a file.
+- **There can be no copy** of what is no image, and of one that is too large: `canBeOf($id)` tells it before you keep the file, `of()` gives `null`.
+
+They are made by a `Contracts\Shrinker`. The one here is `InterventionShrinker`, for it `composer require intervention/image` (4.4 and later); by default it needs `ext-gd` and writes WebP. It takes images up to 50 million pixels, and refuses those of 100 and 200 that some phones can take. One of 48 million asks for about 220 MB, and `memory_limit` does not count them. A photo of 12 million pixels takes about 85 MB and 0.2 s.
 
 ## Pieces
 
