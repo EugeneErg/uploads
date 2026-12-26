@@ -26,6 +26,7 @@
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95",
         "infection/infection": "^0.31",
+        "intervention/image": "^4.4",
         "nyholm/psr7": "^1.8",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.1",
@@ -33,6 +34,9 @@
         "phpstan/phpstan-phpunit": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
         "phpunit/phpunit": "^12.0"
+    },
+    "conflict": {
+        "intervention/image": "<4.4 || >=5"
     },
     "autoload": {
         "psr-4": {
@@ -66,6 +70,8 @@
         ]
     },
     "suggest": {
+        "ext-gd": "To make smaller copies of images",
+        "intervention/image": "To make smaller copies of images, ^4.4",
         "phpunit/phpunit": "To check your own Records and Bytes with the promises in EugeneErg\\Uploads\\Testing"
     }
 }
