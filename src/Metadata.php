@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace EugeneErg\Uploads;
 
-/** The header Upload-Metadata: "filename Y2F0LmpwZw==,isPublic". Whatever is there, the client has made it up. */
+/**
+ * The header Upload-Metadata: "filename Y2F0LmpwZw==,isPublic". Whatever is there, the client has made it up.
+ *
+ * @internal
+ */
 final readonly class Metadata
 {
     private const int LENGTH = 4096;

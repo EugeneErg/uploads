@@ -6,5 +6,9 @@ namespace EugeneErg\Uploads;
 
 use RuntimeException;
 
-/** The header Upload-Metadata is not what the protocol says. */
+/**
+ * The header Upload-Metadata is not what the protocol says.
+ *
+ * @internal
+ */
 final class BadMetadata extends RuntimeException {}
