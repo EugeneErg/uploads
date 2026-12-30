@@ -95,7 +95,7 @@ final readonly class Uploads
      *
      * @throws RandomException
      * @throws Refused
-     * @throws RuntimeException when an old file could not be deleted
+     * @throws RuntimeException when an old file could not be deleted, or an empty one could not be written
      */
     public function create(string $owner, int $length, ?string $name = null, string $metadata = ''): Upload
     {
@@ -129,6 +129,10 @@ final readonly class Uploads
 
         if ($begun === null || $begun->length !== $length || !$this->waits($begun)) {
             throw new Refused(Reason::NameTaken, 'There is another file with this name.');
+        }
+
+        if ($length === 0) {
+            $this->bytes->write($begun->id, 0, self::nothing()); // no piece will come, and the file is to be there
         }
 
         return $begun;
@@ -234,6 +238,19 @@ final readonly class Uploads
 
             return null;
         }) === null;
+    }
+
+    /**
+     * @return resource
+     *
+     * @throws RuntimeException
+     */
+    private static function nothing()
+    {
+        $nothing = fopen('php://memory', 'r');
+
+        // @infection-ignore-all memory is always there
+        return $nothing === false ? throw new RuntimeException('There is no memory.') : $nothing;
     }
 
     private static function missing(): Refused

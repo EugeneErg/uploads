@@ -98,10 +98,12 @@ final class UploadsTest extends TestCase
     public function testAFileWithoutANameIsKnownByItsId(): void
     {
         $file = $this->uploads->create('anna', 0);
+        self::assertSame('', stream_get_contents($this->uploads->open($file->id)), 'it is there though no piece has come');
 
         self::assertSame($file->id, $this->uploads->ready('anna', $file->id)?->id);
-        $this->uploads->append('anna', $file->id, 0, Pieces::of(''));
-        self::assertSame([], $this->folder->files(), 'nothing is written of nothing');
+
+        $this->uploads->append('anna', $this->uploads->create('anna', 5)->id, 0, Pieces::of(''));
+        self::assertCount(1, $this->folder->files(), 'nothing is written of nothing');
     }
 
     public function testNotAllOfTheFileIsNotKept(): void
