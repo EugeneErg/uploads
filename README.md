@@ -110,6 +110,10 @@ A front on another domain needs these headers let in: `Tus-Resumable`, `Upload-L
 
 Of the protocol there is not: a length that is told later, checksums and joining of files brought by parts at once.
 
+## What is promised
+
+Only a major version changes the classes without `@internal`: their methods and the names of the parameters, what goes through the address, and where `Disk` puts a file. What is in `Contracts` is for you to implement, so it gets no new methods in a minor version, and `Upload` no new fields. `Reason` may get new cases: have a `default` in your `match`. The traits of `Testing` may get new tests of what is promised already. The texts of the errors may change.
+
 ## Development
 
 ```bash
