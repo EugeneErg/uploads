@@ -77,7 +77,7 @@ public function handle(ServerRequestInterface $request): ResponseInterface
 
 Images are shown, and anything else is saved: a browser does not open it at your domain. Name other types, if you want them shown: `give($request, $id, [...FileResponses::IMAGES, 'application/pdf'])`. A file never changes, so a browser asks for it once.
 
-Parts of a file by `Range` are not given yet, and Safari wants them for video.
+**A video** is asked for by parts, and Safari plays none without them. `give()` answers `Range` by itself; only say that it is to be watched: `give($request, $id, FileResponses::VIDEOS)`. A part is read as it goes, and so is a whole file, so see that your emitter does not take the whole body into a string: a large video would not fit into the memory.
 
 ## Smaller copies
 
